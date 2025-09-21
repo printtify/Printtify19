@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Basic meta -->
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Printtify — Professional Printing & Paperwork Services</title>
+
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+
+  <!-- Tailwind CDN (quick prototype) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* Page base */
+    :root {
+      --accent: #f97316;
+      --accent-dark: #ea580c;
+      --nav-bg: #1f3a5f;
+      --muted: #6b7280;
+    }
+    html, body {
+      height: 100%;
+      font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: #f0f4f8;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      scroll-behavior: smooth;
+    }
+
+    /* Header / Navbar */
+    .header-bg {
+      background-color: var(--nav-bg);
+      backdrop-filter: blur(6px);
+    }
+    .nav-link {
+      transition: all .25s ease;
+      border-radius: 9999px;
+      padding: 0.45rem 0.9rem;
+      color: white;
+    }
+    .nav-link:hover {
+      background: rgba(255,255,255,0.06);
+      color: white;
+    }
+
+    /* Accent utilities */
+    .text-accent { color: var(--accent); }
+    .bg-accent { background: var(--accent); }
+    .bg-accent:hover { background: var(--accent-dark); }
+
+    /* Hero */
+    .hero-bg {
+      background-image:
+        linear-gradient(rgba(31,58,95,0.78), rgba(31,58,95,0.78)),
+        url('https://images.unsplash.com/photo-1526318472351-c75fcf0705d7?auto=format&fit=crop&w=1900&q=60');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+
+    /* Cards & micro-interactions */
+    .card-bg { background: white; }
+    .animated-card { transition: transform .28s cubic-bezier(.2,.9,.3,1), box-shadow .28s; }
+    .animated-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(2,6,23,0.08); }
+
+    /* Modal animations */
+    .modal-content { animation: popIn .28s cubic-bezier(.2,.9,.3,1); }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px) scale(.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Hamburger */
+    .hamburger span {
+      display: block;
+      height: 3px;
+      width: 24px;
+      background: #fff;
+      margin: 4px 0;
+      transition: all .25s ease;
+    }
+    .hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(4px, 4px); }
+    .hamburger.open span:nth-child(2) { opacity: 0; transform: translateX(-8px); }
+    .hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(3px, -3px); }
+
+    /* Floating WhatsApp button */
+    .whatsapp-fab {
+      position: fixed;
+      right: 18px;
+      bottom: 22px;
+      z-index: 60;
+      width: 56px;
+      height: 56px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(2,6,23,0.15);
+    }
+
+    /* Small tweaks for better visuals */
+    .muted { color: var(--muted); }
+    .section-heading { letter-spacing: -0.02em; }
+    .input-focus:focus { outline: none; box-shadow: 0 0 0 4px rgba(249,115,22,0.08); border-color: var(--accent); }
+  </style>
+</head>
+<body>
+
+  <!-- ============================
+       HEADER / NAV
+       ============================ -->
+  <header class="header-bg sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between py-4">
+        <!-- Brand -->
+        <a href="#home" class="flex items-center gap-3">
+          <div class="bg-white rounded-full w-10 h-10 flex items-center justify-center shadow-sm">
+            <i class="fas fa-print text-accent"></i>
+          </div>
+          <div class="text-white font-bold text-lg">Printtify</div>
+        </a>
+
+        <!-- Desktop nav -->
+        <nav class="hidden md:flex items-center gap-4" role="navigation" aria-label="main navigation">
+          <a class="nav-link text-sm" href="#home">Home</a>
+          <a class="nav-link text-sm" href="#services">Services</a>
+          <a class="nav-link text-sm" href="#why-us">Why Us</a>
+          <a class="nav-link text-sm" href="#testimonials">Testimonials</a>
+          <a class="nav-link text-sm" href="#contact">Contact</a>
+          <a id="open-quote-btn" class="ml-3 bg-accent px-4 py-2 rounded-full font-semibold text-white text-sm hover:bg-accent" href="#">Get a Quote</a>
+        </nav>
+
+        <!-- Mobile menu button -->
+        <div class="md:hidden">
+          <button id="mobile-toggle" aria-label="Toggle menu" class="p-2">
+            <div class="hamburger" id="hamburger-icon" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile nav (collapsible) -->
+    <div id="mobile-menu" class="hidden bg-[#132133]">
+      <div class="px-4 pb-6 pt-2 space-y-2 text-center">
+        <a class="block text-white py-2 rounded nav-link" href="#home">Home</a>
+        <a class="block text-white py-2 rounded nav-link" href="#services">Services</a>
+        <a class="block text-white py-2 rounded nav-link" href="#why-us">Why Us</a>
+        <a class="block text-white py-2 rounded nav-link" href="#testimonials">Testimonials</a>
+        <a class="block text-white py-2 rounded nav-link" href="#contact">Contact</a>
+        <a id="open-quote-mobile" class="inline-block mt-2 bg-accent px-5 py-2 rounded-full text-white font-semibold" href="#">Get a Quote</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================
+       HERO
+       ============================ -->
+  <main>
+    <section id="home" class="hero-bg py-28 sm:py-36 text-white">
+      <div class="max-w-6xl mx-auto px-4 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+          <!-- Left: text -->
+          <div class="space-y-6">
+            <h1 class="text-4xl sm:text-5xl font-extrabold leading-tight section-heading">
+              Your Vision, Professionally Printed.
+            </h1>
+            <p class="text-lg sm:text-xl muted">
+              Printtify brings premium printing and paperwork services under one roof — business stationery, large-format prints,
+              binding, lamination and complete document management with a focus on quality and fast turnaround.
+            </p>
+
+            <div class="flex flex-wrap gap-3 items-center">
+              <a id="hero-quote-btn" href="#" class="bg-accent text-white font-semibold py-3 px-6 rounded-full shadow hover:bg-accent-dark">Get a Quote</a>
+              <a href="https://wa.me/919999076164" target="_blank" rel="noopener" class="flex items-center gap-2 px-4 py-3 rounded-full bg-white text-[#0f172a] font-medium shadow">
+                <i class="fab fa-whatsapp text-2xl text-green-600"></i>
+                Chat on WhatsApp
+              </a>
+            </div>
+
+            <div class="mt-4 text-sm muted flex gap-6 items-center">
+              <div><i class="fas fa-truck mr-2 text-accent"></i>Free local pickup on orders over ₹1500</div>
+              <div><i class="fas fa-clock mr-2 text-accent"></i>Mon–Fri • 9am–6pm</div>
+            </div>
+          </div>
+
+          <!-- Right: illustration / highlight -->
+          <div class="relative">
+            <div class="rounded-2xl overflow-hidden shadow-2xl animated-card">
+              <img alt="printing-hero" src="https://images.unsplash.com/photo-1581091215367-6b8f4f161b18?auto=format&fit=crop&w=1400&q=60" class="w-full h-80 object-cover" />
+            </div>
+
+            <div class="absolute -bottom-6 left-6 bg-white p-4 rounded-xl shadow-lg w-64 card-bg">
+              <div class="flex items-center gap-3">
+                <div class="rounded-lg p-3 bg-accent text-white"><i class="fas fa-award"></i></div>
+                <div>
+                  <div class="font-semibold">Quality Guarantee</div>
+                  <div class="text-sm muted">Color-accurate prints & premium materials</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================
+         SERVICES
+         ============================ -->
+    <section id="services" class="py-20">
+      <div class="max-w-7xl mx-auto px-4 lg:px-8">
+        <div class="text-center mb-12">
+          <h2 class="text-3xl font-bold section-heading">Our Professional Services</h2>
+          <p class="muted max-w-2xl mx-auto mt-3">Comprehensive printing & paperwork solutions for small businesses, students and enterprises.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <!-- Card 1 -->
+          <article class="p-6 rounded-2xl card-bg shadow animated-card">
+            <div class="flex items-center gap-4 mb-4">
+              <div class="bg-accent p-3 rounded-lg text-white"><i class="fas fa-print text-lg"></i></div>
+              <h3 class="text-xl font-semibold">Business Printing</h3>
+            </div>
+            <p class="muted mb-4">Business cards, letterheads, envelopes, flyers and brochures — print-ready designs and fast delivery.</p>
+            <ul class="text-sm muted list-disc list-inside space-y-2">
+              <li>Premium business cards (matte/gloss)</li>
+              <li>Flyers & brochures (multi-fold)</li>
+              <li>Brochure & catalog printing</li>
+            </ul>
+            <div class="mt-6">
+              <a href="#contact" class="text-accent font-semibold">Request samples →</a>
+            </div>
+          </article>
+
+          <!-- Card 2 -->
+          <article class="p-6 rounded-2xl card-bg shadow animated-card">
+            <div class="flex items-center gap-4 mb-4">
+              <div class="bg-accent p-3 rounded-lg text-white"><i class="fas fa-bullhorn"></i></div>
+              <h3 class="text-xl font-semibold">Large Format</h3>
+            </div>
+            <p class="muted mb-4">Banners, posters, vinyl, and signage for events and storefronts — vivid color, weather-resistant media.</p>
+            <ul class="text-sm muted list-disc list-inside space-y-2">
+              <li>Roll-up banners & hoardings</li>
+              <li>Vinyl stickers & window graphics</li>
+              <li>Posters up to A0 and custom sizes</li>
+            </ul>
+            <div class="mt-6">
+              <a href="#contact" class="text-accent font-semibold">Get a quote →</a>
+            </div>
+          </article>
+
+          <!-- Card 3 -->
+          <article class="p-6 rounded-2xl card-bg shadow animated-card">
+            <div class="flex items-center gap-4 mb-4">
+              <div class="bg-accent p-3 rounded-lg text-white"><i class="fas fa-file-alt"></i></div>
+              <h3 class="text-xl font-semibold">Paperwork & Binding</h3>
+            </div>
+            <p class="muted mb-4">Spiral, comb and perfect binding, lamination and document finishing for presentations and theses.</p>
+            <ul class="text-sm muted list-disc list-inside space-y-2">
+              <li>Binding (spiral, comb, perfect)</li>
+              <li>Lamination (A4 to custom sizes)</li>
+              <li>Custom forms & pads</li>
+            </ul>
+            <div class="mt-6">
+              <a href="#contact" class="text-accent font-semibold">Learn more →</a>
+            </div>
+          </article>
+
+          <!-- Card 4 -->
+          <article class="p-6 rounded-2xl card-bg shadow animated-card">
+            <div class="flex items-center gap-4 mb-4">
+              <div class="bg-accent p-3 rounded-lg text-white"><i class="fas fa-tshirt"></i></div>
+              <h3 class="text-xl font-semibold">Custom Merchandise</h3>
+            </div>
+            <p class="muted mb-4">T-shirts, mugs, and promotional merchandise with high-quality transfer printing and branding options.</p>
+            <ul class="text-sm muted list-disc list-inside space-y-2">
+              <li>Direct-to-garment & transfer printing</li>
+              <li>Promotional giveaways</li>
+              <li>Bulk order discounts</li>
+            </ul>
+            <div class="mt-6">
+              <a href="#contact" class="text-accent font-semibold">Start an order →</a>
+            </div>
+          </article>
+
+          <!-- Card 5 -->
+          <article class="p-6 rounded-2xl card-bg shadow animated-card">
+            <div class="flex items-center gap-4 mb-4">
+              <div class="bg-accent p-3 rounded-lg text-white"><i class="fas fa-file-upload"></i></div>
+              <h3 class="text-xl font-semibold">Scanning & Archiving</h3>
+            </div>
+            <p class="muted mb-4">Secure scanning services and digital archiving for records and legal documents — searchable PDFs included.</p>
+            <ul class="text-sm muted list-disc list-inside space-y-2">
+              <li>High-resolution scanning</li>
+              <li>OCR & searchable PDF output</li>
+              <li>Encrypted storage options</li>
+            </ul>
+            <div class="mt-6">
+              <a href="#contact" class="text-accent font-semibold">Talk to an expert →</a>
+            </div>
+          </article>
+
+          <!-- Card 6 -->
+          <article class="p-6 rounded-2xl card-bg shadow animated-card">
+            <div class="flex items-center gap-4 mb-4">
+              <div class="bg-accent p-3 rounded-lg text-white"><i class="fas fa-cog"></i></div>
+              <h3 class="text-xl font-semibold">Design & Prepress</h3>
+            </div>
+            <p class="muted mb-4">Prepress checks, colour correction and bespoke layout services to get your files print-ready quickly.</p>
+            <ul class="text-sm muted list-disc list-inside space-y-2">
+              <li>Layout, bleeds & color proofing</li>
+              <li>File optimization & preflight</li>
+              <li>Template creation for repeat orders</li>
+            </ul>
+            <div class="mt-6">
+              <a href="#contact" class="text-accent font-semibold">Request design help →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================
+         WHY US
+         ============================ -->
+    <section id="why-us" class="py-20 bg-gray-50">
+      <div class="max-w-6xl mx-auto px-4 lg:px-8">
+        <div class="text-center mb-10">
+          <h2 class="text-3xl font-bold">Why Choose Printtify?</h2>
+          <p class="muted mt-3">Experience, quality and reliability — we treat every job like our flagship project.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="p-6 rounded-xl card-bg shadow animated-card text-center">
+            <div class="text-accent text-3xl mb-3"><i class="fas fa-award"></i></div>
+            <h3 class="font-semibold mb-2">Unmatched Quality</h3>
+            <p class="muted text-sm">State-of-the-art printing machines and premium materials ensure a professional finish.</p>
+          </div>
+
+          <div class="p-6 rounded-xl card-bg shadow animated-card text-center">
+            <div class="text-accent text-3xl mb-3"><i class="fas fa-bolt"></i></div>
+            <h3 class="font-semibold mb-2">Fast Turnaround</h3>
+            <p class="muted text-sm">Optimized workflows and dedicated production slots for urgent jobs.</p>
+          </div>
+
+          <div class="p-6 rounded-xl card-bg shadow animated-card text-center">
+            <div class="text-accent text-3xl mb-3"><i class="fas fa-handshake"></i></div>
+            <h3 class="font-semibold mb-2">Reliable Service</h3>
+            <p class="muted text-sm">Transparent communication, proofing, and easy pickup or delivery options.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================
+         TESTIMONIALS
+         ============================ -->
+    <section id="testimonials" class="py-20">
+      <div class="max-w-5xl mx-auto px-4 text-center">
+        <h2 class="text-3xl font-bold mb-6">What Our Clients Say</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <blockquote class="p-6 card-bg rounded-xl shadow">
+            <p class="italic muted">"Printtify transformed our event branding — banners and print materials came out perfect and were delivered on time."</p>
+            <footer class="mt-4 font-semibold">— Priya R., Event Manager</footer>
+          </blockquote>
+
+          <blockquote class="p-6 card-bg rounded-xl shadow">
+            <p class="italic muted">"I had my thesis bound and laminated last-minute. The staff were helpful and the finish was excellent."</p>
+            <footer class="mt-4 font-semibold">— Rohit K., Student</footer>
+          </blockquote>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================
+         CONTACT
+         (Includes contact form)
+         ============================ -->
+    <section id="contact" class="py-20 bg-gray-50">
+      <div class="max-w-5xl mx-auto px-4 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+          <!-- Company details -->
+          <div class="p-6 rounded-xl card-bg shadow">
+            <h3 class="text-xl font-semibold mb-4">Get in touch</h3>
+            <p class="muted mb-4">For quotes, custom orders and general inquiries — reach out via WhatsApp, phone, email, or use the form.</p>
+
+            <ul class="space-y-3 text-sm">
+              <li><i class="fas fa-map-marker-alt text-accent mr-2"></i>123 Print St, Paper City, PC 12345</li>
+              <li><i class="fas fa-phone-alt text-accent mr-2"></i><a href="tel:+919999076164" class="text-accent font-medium">+91 99990 76164</a></li>
+              <li><i class="fab fa-whatsapp text-green-600 mr-2"></i><a href="https://wa.me/919999076164" target="_blank" rel="noopener" class="text-green-700 font-medium">Chat on WhatsApp</a></li>
+              <li><i class="fas fa-envelope text-accent mr-2"></i><a href="mailto:info@printtify.com" class="muted">info@printtify.com</a></li>
+            </ul>
+
+            <div class="mt-6">
+              <h4 class="font-semibold mb-1">Opening Hours</h4>
+              <p class="text-sm muted">Mon–Fri • 9am–6pm</p>
+            </div>
+
+            <div class="mt-6">
+              <iframe class="w-full h-40 rounded-md" loading="lazy"
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3153.253685827376!2d144.963057315316!3d-37.81665497975143!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x6ad642b93df243e7%3A0x504567530607830!2sMelbourne%20VIC%2C%20Australia!5e0!3m2!1sen!2sus!4v1647416345678!5m2!1sen!2sus">
+              </iframe>
+            </div>
+          </div>
+
+          <!-- Contact form -->
+          <div class="p-6 rounded-xl card-bg shadow">
+            <h3 class="text-xl font-semibold mb-4">Send us a message</h3>
+            <p class="muted text-sm mb-4">Fill the form and we'll get back within one business day.</p>
+
+            <form id="contact-form" class="space-y-4" autocomplete="on">
+              <div>
+                <label class="text-sm font-medium block mb-1">Name</label>
+                <input class="w-full p-3 border rounded input-focus" type="text" name="from_name" required placeholder="Your full name" />
+              </div>
+
+              <div>
+                <label class="text-sm font-medium block mb-1">Email</label>
+                <input class="w-full p-3 border rounded input-focus" type="email" name="from_email" required placeholder="you@example.com" />
+              </div>
+
+              <div>
+                <label class="text-sm font-medium block mb-1">Message</label>
+                <textarea class="w-full p-3 border rounded input-focus" name="message" required rows="5" placeholder="How can we help?"></textarea>
+              </div>
+
+              <div>
+                <button class="w-full bg-accent text-white py-3 rounded font-semibold" type="submit">Send Message</button>
+                <div id="contact-status" class="mt-3 text-sm"></div>
+              </div>
+            </form>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================
+         QUOTE MODAL (triggered by buttons)
+         ============================ -->
+    <div id="quote-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50">
+      <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl p-6 relative modal-content">
+        <button id="close-quote" aria-label="Close" class="absolute top-4 right-4 text-gray-500"><i class="fas fa-times"></i></button>
+
+        <h3 class="text-2xl font-bold mb-2">Request a Custom Quote</h3>
+        <p class="muted text-sm mb-4">Tell us about your project and upload files (if any). We will send a detailed quote to your email.</p>
+
+        <form id="quote-form" class="space-y-4" enctype="multipart/form-data">
+          <div>
+            <label class="text-sm font-medium block mb-1">Name</label>
+            <input class="w-full p-3 border rounded input-focus" type="text" name="from_name" required placeholder="John Doe" />
+          </div>
+
+          <div>
+            <label class="text-sm font-medium block mb-1">Email</label>
+            <input class="w-full p-3 border rounded input-focus" type="email" name="from_email" required placeholder="you@example.com" />
+          </div>
+
+          <div>
+            <label class="text-sm font-medium block mb-1">Project details</label>
+            <textarea class="w-full p-3 border rounded input-focus" name="project_details" rows="4" required placeholder="e.g., 500 double-sided business cards, glossy finish"></textarea>
+          </div>
+
+          <div>
+            <label class="text-sm font-medium block mb-1">Upload file (image / pdf)</label>
+            <input class="w-full" type="file" id="quote-file" name="my_file" accept="image/*,.pdf,.doc,.docx" />
+            <p class="text-xs muted mt-1">Optional — max 10 MB per file. We accept PDF, DOCX and common image formats.</p>
+          </div>
+
+          <div>
+            <button class="w-full bg-accent text-white py-3 rounded font-semibold" type="submit">Send Quote Request</button>
+            <div id="quote-status" class="mt-3 text-sm"></div>
+          </div>
+        </form>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ============================
+       FLOATING WHATSAPP BUTTON
+       ============================ -->
+  <a class="whatsapp-fab bg-green-600 text-white" href="https://wa.me/919999076164" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+    <i class="fab fa-whatsapp text-2xl"></i>
+  </a>
+
+  <!-- ============================
+       FOOTER
+       ============================ -->
+  <footer class="bg-[#0b1220] text-gray-300 py-8 mt-12">
+    <div class="max-w-7xl mx-auto px-4 lg:px-8 text-center">
+      <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
+        <div class="flex items-center gap-3 justify-center md:justify-start">
+          <div class="bg-white w-10 h-10 rounded-full flex items-center justify-center text-accent"><i class="fas fa-print"></i></div>
+          <div class="text-white font-semibold">Printtify</div>
+        </div>
+
+        <div class="text-sm muted">
+          <a href="#contact" class="hover:text-white">Contact</a>
+          <span class="mx-3">•</span>
+          <a href="https://wa.me/919999076164" target="_blank" class="hover:text-white">WhatsApp</a>
+          <span class="mx-3">•</span>
+          <a href="mailto:info@printtify.com" class="hover:text-white">info@printtify.com</a>
+        </div>
+      </div>
+
+      <div class="mt-6 text-xs muted">© 2024 Printtify. All rights reserved.</div>
+    </div>
+  </footer>
+
+  <!-- ============================
+       EMAILJS SDK + SCRIPT
+       ============================ -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script>
+    /* ============================
+       Replace these with your EmailJS keys
+       - public key (emailjs.init)
+       - service ID
+       - template IDs for each form
+       ============================ */
+    const EMAILJS_PUBLIC_KEY = "YOUR_PUBLIC_KEY";
+    const EMAILJS_SERVICE_ID = "YOUR_SERVICE_ID";
+    const EMAILJS_TEMPLATE_CONTACT = "YOUR_TEMPLATE_ID_CONTACT";
+    const EMAILJS_TEMPLATE_QUOTE = "YOUR_TEMPLATE_ID_QUOTE";
+
+    // Initialize EmailJS
+    (function () {
+      if (window.emailjs) {
+        emailjs.init(EMAILJS_PUBLIC_KEY);
+      } else {
+        console.warn("EmailJS SDK not loaded.");
+      }
+    })();
+
+    /* ============================
+       Utility: show temporary status
+       ============================ */
+    function showStatus(elId, message, isError = false) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.textContent = message;
+      el.style.color = isError ? "#dc2626" : "#059669";
+      setTimeout(() => {
+        // Clear after 5s
+        if (el) {
+          el.textContent = "";
+        }
+      }, 5000);
+    }
+
+    /* ============================
+       Mobile menu toggle
+       ============================ */
+    (function () {
+      const mobileToggle = document.getElementById("mobile-toggle");
+      const mobileMenu = document.getElementById("mobile-menu");
+      const hamburger = document.getElementById("hamburger-icon");
+
+      mobileToggle.addEventListener("click", function () {
+        if (!mobileMenu || !hamburger) return;
+        mobileMenu.classList.toggle("hidden");
+        hamburger.classList.toggle("open");
+      });
+    })();
+
+    /* ============================
+       Modal open/close
+       - Buttons: header, hero, mobile
+       - Modal close on outside click and Esc
+       ============================ */
+    (function () {
+      const modal = document.getElementById("quote-modal");
+      const openButtons = [
+        document.getElementById("open-quote-btn"),
+        document.getElementById("open-quote-mobile"),
+        document.getElementById("open-quote-hero"),
+        document.getElementById("hero-quote-btn") // fallback id
+      ].filter(Boolean);
+      const closeBtn = document.getElementById("close-quote");
+
+      function openModal(e) {
+        e && e.preventDefault && e.preventDefault();
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        modal.style.alignItems = "center";
+        modal.style.justifyContent = "center";
+      }
+      function closeModal() {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+
+      openButtons.forEach(btn => btn.addEventListener("click", openModal));
+      if (closeBtn) closeBtn.addEventListener("click", closeModal);
+
+      // close on outside click
+      modal && modal.addEventListener("click", function (e) {
+        if (e.target === modal) closeModal();
+      });
+
+      // close on ESC
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeModal();
+      });
+    })();
+
+    /* ============================
+       Helper to convert file input to base64 (for attachments)
+       Returns a Promise that resolves to dataURL or null
+       ============================ */
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) return resolve(null);
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = (err) => reject(err);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    /* ============================
+       Send quote form (handles optional file)
+       Uses emailjs.send (with template parameters)
+       - Template expected to accept: from_name, from_email, project_details, attachment (optional)
+       ============================ */
+    (function () {
+      const quoteForm = document.getElementById("quote-form");
+      if (!quoteForm) return;
+
+      quoteForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const form = e.currentTarget;
+
+        const name = form.from_name.value || "";
+        const email = form.from_email.value || "";
+        const details = form.project_details.value || "";
+
+        // Show sending status
+        showStatus("quote-status", "Sending quote request...");
+
+        // If file is provided, convert to base64
+        let attachmentBase64 = null;
+        const fileInput = document.getElementById("quote-file");
+        if (fileInput && fileInput.files && fileInput.files.length > 0) {
+          const file = fileInput.files[0];
+          try {
+            const dataUrl = await fileToBase64(file);
+            // send only the base64 payload string (remove prefix) if your template expects it
+            attachmentBase64 = dataUrl ? dataUrl.split(",")[1] : null;
+          } catch (err) {
+            console.error("File conversion failed:", err);
+            showStatus("quote-status", "Failed to read the attached file.", true);
+            return;
+          }
+        }
+
+        // Prepare template params
+        const templateParams = {
+          from_name: name,
+          from_email: email,
+          project_details: details,
+          // If your EmailJS template supports attachments, include base64 string:
+          attachment: attachmentBase64 || ""
+        };
+
+        // Send with emailjs
+        emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_QUOTE, templateParams)
+          .then(function (response) {
+            showStatus("quote-status", "Quote request sent successfully!");
+            form.reset();
+            // close modal shortly after success
+            setTimeout(() => {
+              const modal = document.getElementById("quote-modal");
+              modal && modal.classList.add("hidden");
+            }, 1400);
+          }, function (err) {
+            console.error("EmailJS error:", err);
+            showStatus("quote-status", "Failed to send quote request. Try again later.", true);
+          });
+      });
+    })();
+
+    /* ============================
+       Contact form (simple email)
+       - Template expected to accept: from_name, from_email, message
+       ============================ */
+    (function () {
+      const contactForm = document.getElementById("contact-form");
+      if (!contactForm) return;
+
+      contactForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const form = e.currentTarget;
+
+        const params = {
+          from_name: form.from_name.value,
+          from_email: form.from_email.value,
+          message: form.message.value
+        };
+
+        showStatus("contact-status", "Sending message...");
+
+        emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_CONTACT, params)
+          .then(function () {
+            showStatus("contact-status", "Message sent! We'll reply soon.");
+            form.reset();
+          }, function (error) {
+            console.error("EmailJS error:", error);
+            showStatus("contact-status", "Failed to send. Please try again.", true);
+          });
+      });
+    })();
+
+    /* ============================
+       Accessibility: ensure all anchor links inside page scroll smoothly
+       ============================ */
+    (function () {
+      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+          const href = this.getAttribute("href");
+          if (href && href.startsWith("#")) {
+            const el = document.querySelector(href);
+            if (el) {
+              e.preventDefault();
+              el.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
